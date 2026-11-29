@@ -7,8 +7,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23E84A36' stroke='%23212738' stroke-width='4'/%3E%3Ccircle cx='32' cy='28' r='16' fill='%23FAF4E6'/%3E%3Ccircle cx='26' cy='27' r='3.5' fill='%23212738'/%3E%3Ccircle cx='38' cy='27' r='3.5' fill='%23212738'/%3E%3C/svg%3E" />
     <title>WIND-UP CREW — Splat Plaza</title>
-    <script type="module" crossorigin src="./assets/index-DZA1TjfT.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BNrCeIBm.css">
+    <script type="module" crossorigin src="./assets/index-BPYsRGkd.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DAESk-9n.css">
   </head>
   <body>
     <main id="app">
@@ -53,9 +53,9 @@
       <!-- 2-SECOND VISUAL RULE INTRO OVERLAY -->
       <section id="intro-overlay" class="center-overlay" hidden>
         <div class="intro-card">
-          <span class="intro-kicker">SPLAT PLAZA · 40 SECONDS</span>
-          <h2>PAINT THE MOST TILES!</h2>
-          <div class="intro-cues">
+          <span id="intro-kicker" class="intro-kicker">SPLAT PLAZA · 40 SECONDS</span>
+          <h2 id="intro-headline">PAINT THE MOST TILES!</h2>
+          <div id="intro-cues" class="intro-cues">
             <span>🕹️ Run to Paint</span>
             <span>⚡ Spin-Dash to Bonk</span>
             <span>💣 Final 10s Gold Bomb!</span>
@@ -73,6 +73,9 @@
           </div>
           <button id="copy-invite-btn" class="toy-btn teal-btn" type="button">Copy Invite Link</button>
         </div>
+
+        <!-- 4-MINIGAME SELECTOR STRIP -->
+        <div id="game-picker" class="game-picker" role="radiogroup" aria-label="Select minigame"></div>
 
         <div id="crew-chips" class="crew-chips"></div>
 
@@ -100,7 +103,7 @@
       <!-- CELEBRATORY RESULTS OVERLAY -->
       <section id="results-overlay" class="center-overlay" hidden aria-label="Match Results">
         <div class="results-card">
-          <span class="intro-kicker">TIME'S UP!</span>
+          <span id="results-kicker" class="intro-kicker">TIME'S UP!</span>
           <h2 id="results-winner">WINNER!</h2>
           <div id="results-list" class="results-list"></div>
           <div class="results-actions">
@@ -139,7 +142,7 @@
             </select>
           </label>
           <div id="relay-detail" class="relay-detail">Connecting...</div>
-          <p class="controls-hint">Desktop: WASD / Arrows to Run · Space / Shift to Spin-Dash</p>
+          <p id="controls-hint" class="controls-hint">Desktop: WASD / Arrows to Run · Space / Shift to Spin-Dash</p>
         </div>
       </section>
 
@@ -152,7 +155,25 @@
         </div>
       </div>
 
-      <!-- ONE-HANDED PORTRAIT MOBILE CONTROLS (Lower thumb zone, auto-hidden on pure desktop) -->
+      <!-- VAULT BLUFF ONE-TAP QUICK-PICK DOCK (Shown only during Vault Bluff active play!) -->
+      <div id="vault-controls" class="vault-dock" hidden aria-label="Quick-pick vault">
+        <button type="button" class="vault-pick-btn" data-vault="0"><strong>#1</strong><span>--</span></button>
+        <button type="button" class="vault-pick-btn" data-vault="1"><strong>#2</strong><span>--</span></button>
+        <button type="button" class="vault-pick-btn" data-vault="2"><strong>#3</strong><span>--</span></button>
+        <button type="button" class="vault-pick-btn" data-vault="3"><strong>#4</strong><span>--</span></button>
+      </div>
+
+      <!-- CANNON CARNIVAL SLINGSHOT PAD + FIRE BUTTON (Shown only during Cannon Carnival active play!) -->
+      <div id="carnival-controls" class="carnival-dock" hidden aria-label="Cannon slingshot controls">
+        <div id="slingshot-pad" class="slingshot-pad">
+          <span id="sling-hint">🎯 DRAG &amp; RELEASE TO FIRE!</span>
+        </div>
+        <button id="cannon-fire-btn" class="dash-btn ready" type="button" aria-label="Fire Cannon">
+          <span class="dash-label">FIRE!</span>
+        </button>
+      </div>
+
+      <!-- ONE-HANDED PORTRAIT MOBILE CONTROLS (Splat Plaza & Crown Heist, auto-hidden on pure desktop) -->
       <div id="touch-controls" data-visible="0">
         <div id="stick-zone" class="stick-zone" aria-label="Floating movement thumbstick">
           <div id="touch-stick">
