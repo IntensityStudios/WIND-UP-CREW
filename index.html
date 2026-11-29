@@ -3,16 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#28A6B6" />
+    <meta name="theme-color" content="#1E8BA8" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23E84A36' stroke='%23212738' stroke-width='4'/%3E%3Ccircle cx='32' cy='28' r='16' fill='%23FAF4E6'/%3E%3Ccircle cx='26' cy='27' r='3.5' fill='%23212738'/%3E%3Ccircle cx='38' cy='27' r='3.5' fill='%23212738'/%3E%3C/svg%3E" />
-    <title>WIND-UP CREW — Splat Plaza</title>
-    <script type="module" crossorigin src="./assets/index-BPYsRGkd.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DAESk-9n.css">
+    <title>WIND-UP CREW — Party Island</title>
+    <script type="module" crossorigin src="./assets/index-B05E4iIQ.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-D9WXvjyl.css">
   </head>
   <body>
-    <main id="app">
-      <canvas id="game-canvas" aria-label="Wind-Up Crew Splat Plaza 3D game canvas"></canvas>
+    <main id="app" data-display="normal">
+      <canvas id="game-canvas" aria-label="Wind-Up Crew 3D Party Arena"></canvas>
       <div id="impact-flash" aria-hidden="true"></div>
 
       <!-- LOADING SCREEN -->
@@ -20,32 +20,31 @@
         <div class="load-card">
           <div class="brand-badge">INTENSITY STUDIOS</div>
           <h1>WIND-UP CREW</h1>
-          <p class="load-sub">Winding up Splat Plaza...</p>
+          <p class="load-sub">Polishing brass gears &amp; sunlit shores...</p>
           <div class="load-spinner"></div>
         </div>
       </div>
 
-      <!-- TOP CONSOLE HUD (Timer + Live 4-Color Proportional Turf Bar + Audio/Settings) -->
+      <!-- SLEEK TRANSLUCENT TOP HUD (Safe-area aware, pointer-events: none outside buttons!) -->
       <header id="top-hud" data-phase="LOBBY" aria-live="polite">
         <div class="hud-left">
           <div id="timer-pill" class="console-pill timer-pill">
             <strong id="timer-value">0:40</strong>
           </div>
+          <div id="cup-badge" class="console-pill cup-badge" hidden>🏆 1/4</div>
         </div>
 
-        <div id="turf-bar" class="turf-bar" aria-label="Live territory scoreboard"></div>
+        <div id="turf-bar" class="turf-bar" aria-label="Live scoreboard"></div>
 
         <div class="hud-right">
+          <button id="emote-hud-btn" class="icon-btn" type="button" aria-label="Quick emotes" hidden>😊</button>
           <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute audio">🔊</button>
           <button id="settings-btn" class="icon-btn" type="button" aria-label="Settings">⚙️</button>
         </div>
       </header>
 
-      <!-- SUBTLE CONNECTION STATUS PILL (Lobby / Settings detail) -->
-      <div class="net-chip" aria-hidden="true">
-        <span id="net-dot" data-ok="0"></span>
-        <span id="net-summary">Connecting...</span>
-      </div>
+      <!-- QUICK EMOTE POPUP STRIP (Active during play & lobby!) -->
+      <div id="emote-bar" class="emote-bar" hidden aria-label="Quick Emotes"></div>
 
       <!-- BRIEF FLOATING GAMEPLAY EVENT TOAST -->
       <div id="combo-toast" class="combo-toast" hidden>GO!</div>
@@ -64,85 +63,193 @@
         </div>
       </section>
 
-      <!-- INTERACTIVE 3D LOBBY BOTTOM DRAWER (Leaves 65% of sunlit 3D diorama visible!) -->
-      <section id="lobby-drawer" class="lobby-drawer" aria-label="Crew Lobby">
-        <div class="lobby-header">
+      <!-- LIVING-ROOM TV STAGE CORNER QR OVERLAY (Visible in TV Stage Mode during Lobby!) -->
+      <aside id="tv-qr-panel" class="tv-qr-panel" hidden aria-label="Scan to join on your phone">
+        <div class="tv-qr-head">
+          <span class="tv-tag">📺 TV STAGE MODE</span>
+          <strong id="tv-room-code">ROOM #------</strong>
+        </div>
+        <div id="tv-qr-box" class="qr-svg-wrap"></div>
+        <p class="tv-qr-sub">Scan with phone camera to join as a Wireless Controller!</p>
+        <div class="tv-qr-actions">
+          <button id="tv-copy-btn" class="toy-btn teal-btn sm" type="button">Copy Invite</button>
+          <button id="tv-exit-btn" class="toy-btn cream-btn sm" type="button">Exit TV</button>
+        </div>
+      </aside>
+
+      <!-- SPACIOUS AAA LOBBY HUB (Thumb-friendly, Landscape + Portrait responsive!) -->
+      <section id="lobby-drawer" class="lobby-hub" aria-label="Crew Lobby">
+        <div class="lobby-top-bar">
           <div class="title-lockup">
             <span class="studio-tag">INTENSITY STUDIOS</span>
             <h1 class="game-title">WIND-UP CREW</h1>
           </div>
-          <button id="copy-invite-btn" class="toy-btn teal-btn" type="button">Copy Invite Link</button>
-        </div>
-
-        <!-- 4-MINIGAME SELECTOR STRIP -->
-        <div id="game-picker" class="game-picker" role="radiogroup" aria-label="Select minigame"></div>
-
-        <div id="crew-chips" class="crew-chips"></div>
-
-        <div class="custom-grid">
-          <label class="name-box">
-            <span class="mini-lbl">NAME</span>
-            <input id="name-input" type="text" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Your nickname" />
-          </label>
-          <div class="picker-wrap">
-            <span class="mini-lbl">VINYL</span>
-            <div id="color-picker" class="swatch-row"></div>
-          </div>
-          <div class="picker-wrap">
-            <span class="mini-lbl">HAT</span>
-            <div id="hat-picker" class="hat-row"></div>
+          <div class="lobby-top-actions">
+            <div class="net-pill" id="net-pill">
+              <span id="net-dot" data-ok="0"></span>
+              <span id="net-summary">Connecting...</span>
+            </div>
+            <button id="invite-modal-btn" class="toy-btn teal-btn sm" type="button">🔗 Invite / QR</button>
+            <button id="tv-mode-btn" class="toy-btn cream-btn sm" type="button">📺 TV</button>
           </div>
         </div>
 
-        <div class="lobby-footer">
-          <button id="bots-toggle" class="toy-btn cream-btn active" type="button">Bots: ON</button>
-          <button id="play-btn" class="toy-btn gold-btn play-cta" type="button">PLAY SPLAT PLAZA!</button>
+        <div class="lobby-body">
+          <!-- LEFT / TOP: MODE + BIG 4-GAME CARDS WITH LIVE VOTING -->
+          <div class="lobby-col-main">
+            <div class="mode-toggle" role="tablist" aria-label="Match Mode">
+              <button id="mode-single-btn" class="mode-tab active" type="button" role="tab">🎮 Single Game (Vote)</button>
+              <button id="mode-cup-btn" class="mode-tab" type="button" role="tab">🏆 Full Crew Cup (All 4!)</button>
+            </div>
+            <div id="game-picker" class="game-picker" role="radiogroup" aria-label="Vote or select minigame"></div>
+          </div>
+
+          <!-- RIGHT / BOTTOM: CREW ROSTER + READY STATUS + WARDROBE & LAUNCH -->
+          <div class="lobby-col-side">
+            <div class="crew-header-row">
+              <span id="crew-count-label" class="mini-lbl">CREW ROSTER</span>
+              <span id="ready-status-label" class="ready-pill">Solo Ready</span>
+            </div>
+            <div id="crew-chips" class="crew-chips"></div>
+
+            <div class="lobby-emote-row" id="lobby-emote-row" aria-label="Wave to crew"></div>
+
+            <div class="lobby-actions-grid">
+              <button id="open-wardrobe-btn" class="toy-btn cream-btn" type="button">🎨 Customize</button>
+              <button id="bots-toggle" class="toy-btn cream-btn active" type="button">🤖 Bots: ON</button>
+              <button id="ready-btn" class="toy-btn teal-btn" type="button" hidden>✅ READY UP</button>
+              <button id="play-btn" class="toy-btn gold-btn play-cta" type="button">PLAY SPLAT PLAZA!</button>
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- CELEBRATORY RESULTS OVERLAY -->
+      <!-- DEDICATED FULL-SIZE 3D TURNTABLE WARDROBE SCREEN (Big 52px+ Touch Tiles!) -->
+      <section id="wardrobe-overlay" class="wardrobe-overlay" hidden aria-label="Customize Character">
+        <div class="wardrobe-stage-hint" id="wardrobe-spin-zone">
+          <span>👆 Drag character to spin 360°</span>
+        </div>
+        <div class="wardrobe-panel">
+          <div class="wardrobe-head">
+            <div>
+              <span class="mini-lbl">CREW WARDROBE</span>
+              <h2>CUSTOMIZE KIP</h2>
+            </div>
+            <button id="close-wardrobe-btn" class="toy-btn gold-btn sm" type="button">✔ DONE</button>
+          </div>
+
+          <div class="wardrobe-scroll">
+            <label class="wardrobe-name-row">
+              <span class="mini-lbl">CREW NICKNAME</span>
+              <input id="name-input" type="text" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Your nickname" />
+            </label>
+
+            <div class="wardrobe-section">
+              <span class="mini-lbl">VINYL COLOR</span>
+              <div id="color-picker" class="swatch-grid"></div>
+            </div>
+
+            <div class="wardrobe-section">
+              <span class="mini-lbl">PAINT FINISH</span>
+              <div id="finish-picker" class="choice-row"></div>
+            </div>
+
+            <div class="wardrobe-section">
+              <span class="mini-lbl">HEADGEAR (12 HATS)</span>
+              <div id="hat-picker" class="cosmetic-grid"></div>
+            </div>
+
+            <div class="wardrobe-section">
+              <span class="mini-lbl">FACEWEAR</span>
+              <div id="face-picker" class="cosmetic-grid compact"></div>
+            </div>
+
+            <div class="wardrobe-section">
+              <span class="mini-lbl">BACK &amp; CLOCKWORK GEAR</span>
+              <div id="back-picker" class="cosmetic-grid compact"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INVITE & QR CODE MODAL (Share link + scannable QR + Phone Controller QR!) -->
+      <section id="invite-modal" class="center-overlay modal-backdrop" hidden aria-label="Invite Friends">
+        <div class="settings-card invite-card">
+          <div class="settings-head">
+            <h3>INVITE YOUR CREW</h3>
+            <button id="close-invite-btn" class="icon-btn small" type="button" aria-label="Close invite">✕</button>
+          </div>
+          <div class="invite-code-pill">ROOM <strong id="invite-room-code">------</strong></div>
+          <div class="qr-mode-tabs">
+            <button id="qr-tab-play" class="mode-tab active" type="button">📱 Standard 3D Link</button>
+            <button id="qr-tab-ctrl" class="mode-tab" type="button">🎮 TV Controller Link</button>
+          </div>
+          <div id="invite-qr-box" class="qr-svg-wrap large"></div>
+          <p id="invite-qr-caption" class="controls-hint">Friends scan this QR or tap your group-chat link to drop straight into this room!</p>
+          <div class="invite-btn-row">
+            <button id="copy-invite-btn" class="toy-btn gold-btn" type="button">📋 Copy Link</button>
+            <button id="native-share-btn" class="toy-btn teal-btn" type="button" hidden>📤 Share</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- CELEBRATORY RESULTS + FULL CREW CUP BONUS STARS OVERLAY -->
       <section id="results-overlay" class="center-overlay" hidden aria-label="Match Results">
         <div class="results-card">
           <span id="results-kicker" class="intro-kicker">TIME'S UP!</span>
           <h2 id="results-winner">WINNER!</h2>
+          <div id="bonus-stars-row" class="bonus-stars-row" hidden></div>
           <div id="results-list" class="results-list"></div>
           <div class="results-actions">
-            <button id="share-results-btn" class="toy-btn teal-btn" type="button">Copy Chat Scoreboard</button>
+            <button id="share-results-btn" class="toy-btn teal-btn" type="button">📋 Copy Chat Scoreboard</button>
+            <button id="back-lobby-btn" class="toy-btn cream-btn" type="button">Lobby</button>
             <button id="rematch-btn" class="toy-btn gold-btn" type="button">Play Again!</button>
           </div>
         </div>
       </section>
 
-      <!-- SETTINGS & AUDIO POPOVER -->
+      <!-- SETTINGS, FULL VOLUME MIXER & DISPLAY MODE MODAL -->
       <section id="settings-modal" class="center-overlay modal-backdrop" hidden aria-label="Settings">
         <div class="settings-card">
           <div class="settings-head">
-            <h3>SETTINGS</h3>
+            <h3>SETTINGS &amp; AUDIO</h3>
             <button id="close-settings-btn" class="icon-btn small" type="button" aria-label="Close settings">✕</button>
           </div>
           <label class="setting-row">
-            <span>Music Volume</span>
-            <input id="music-slider" type="range" min="0" max="100" value="42" />
+            <span>Master Volume <em id="master-pct">90%</em></span>
+            <input id="master-slider" type="range" min="0" max="100" value="90" />
           </label>
           <label class="setting-row">
-            <span>SFX Volume</span>
-            <input id="sfx-slider" type="range" min="0" max="100" value="78" />
+            <span>Music Volume <em id="music-pct">44%</em></span>
+            <input id="music-slider" type="range" min="0" max="100" value="44" />
+          </label>
+          <label class="setting-row">
+            <span>SFX Volume <em id="sfx-pct">80%</em></span>
+            <input id="sfx-slider" type="range" min="0" max="100" value="80" />
+          </label>
+          <label class="setting-row">
+            <span>Screen / TV Mode</span>
+            <select id="display-mode-select">
+              <option value="normal">Standard 3D Game</option>
+              <option value="tv">📺 TV Big-Screen Stage (QR + Clean 16:9)</option>
+              <option value="controller">📱 Wireless Phone Controller (For TV)</option>
+            </select>
+          </label>
+          <label class="setting-row">
+            <span>Graphics Quality</span>
+            <select id="quality-select">
+              <option value="auto">Auto (Best)</option>
+              <option value="high">Ultra (HDR Bloom + Shadows)</option>
+              <option value="medium">Balanced</option>
+              <option value="low">Battery Saver</option>
+            </select>
           </label>
           <label class="setting-row check-row">
             <span>Reduced Motion</span>
             <input id="motion-toggle" type="checkbox" />
           </label>
-          <label class="setting-row">
-            <span>Graphics Quality</span>
-            <select id="quality-select">
-              <option value="auto">Auto</option>
-              <option value="high">High (Bloom)</option>
-              <option value="medium">Medium</option>
-              <option value="low">Battery Saver</option>
-            </select>
-          </label>
           <div id="relay-detail" class="relay-detail">Connecting...</div>
-          <p id="controls-hint" class="controls-hint">Desktop: WASD / Arrows to Run · Space / Shift to Spin-Dash</p>
+          <p id="controls-hint" class="controls-hint">Desktop: WASD/Mouse · Touch: Direct Controls · TV Remote / Bluetooth Gamepad Supported!</p>
         </div>
       </section>
 
@@ -155,25 +262,39 @@
         </div>
       </div>
 
-      <!-- VAULT BLUFF ONE-TAP QUICK-PICK DOCK (Shown only during Vault Bluff active play!) -->
-      <div id="vault-controls" class="vault-dock" hidden aria-label="Quick-pick vault">
-        <button type="button" class="vault-pick-btn" data-vault="0"><strong>#1</strong><span>--</span></button>
-        <button type="button" class="vault-pick-btn" data-vault="1"><strong>#2</strong><span>--</span></button>
-        <button type="button" class="vault-pick-btn" data-vault="2"><strong>#3</strong><span>--</span></button>
-        <button type="button" class="vault-pick-btn" data-vault="3"><strong>#4</strong><span>--</span></button>
-      </div>
-
-      <!-- CANNON CARNIVAL SLINGSHOT PAD + FIRE BUTTON (Shown only during Cannon Carnival active play!) -->
-      <div id="carnival-controls" class="carnival-dock" hidden aria-label="Cannon slingshot controls">
-        <div id="slingshot-pad" class="slingshot-pad">
-          <span id="sling-hint">🎯 DRAG &amp; RELEASE TO FIRE!</span>
+      <!-- JACKBOX-STYLE WIRELESS PHONE CONTROLLER COMPANION MODE (For Living-Room TV Play!) -->
+      <section id="controller-pad" class="controller-pad" hidden aria-label="Wireless Phone Controller">
+        <div class="ctrl-header">
+          <div class="ctrl-me">
+            <span id="ctrl-dot" class="ctrl-dot"></span>
+            <strong id="ctrl-name">Player</strong>
+            <span id="ctrl-game-tag" class="ctrl-tag">SPLAT PLAZA</span>
+          </div>
+          <div class="ctrl-right">
+            <strong id="ctrl-score" class="ctrl-score">0</strong>
+            <button id="ctrl-exit-btn" class="toy-btn cream-btn sm" type="button">3D View</button>
+          </div>
         </div>
-        <button id="cannon-fire-btn" class="dash-btn ready" type="button" aria-label="Fire Cannon">
-          <span class="dash-label">FIRE!</span>
-        </button>
-      </div>
+        <div id="ctrl-lobby-bar" class="ctrl-lobby-bar">
+          <button id="ctrl-ready-btn" class="toy-btn gold-btn" type="button">✅ READY UP</button>
+          <button id="ctrl-wardrobe-btn" class="toy-btn cream-btn" type="button">🎨 Customize</button>
+        </div>
+        <div class="ctrl-play-area" id="ctrl-play-area">
+          <div id="ctrl-stick-zone" class="ctrl-stick-zone">
+            <div id="ctrl-stick-ring" class="ctrl-stick-ring">
+              <div id="ctrl-stick-knob" class="ctrl-stick-knob"></div>
+            </div>
+            <span id="ctrl-stick-hint" class="ctrl-hint">DRAG TO MOVE / AIM</span>
+          </div>
+          <button id="ctrl-action-btn" class="ctrl-action-btn" type="button">SPIN<br />DASH!</button>
+        </div>
+        <div id="ctrl-emotes" class="ctrl-emotes"></div>
+      </section>
 
-      <!-- ONE-HANDED PORTRAIT MOBILE CONTROLS (Splat Plaza & Crown Heist, auto-hidden on pure desktop) -->
+      <!-- SUBTLE CANNON BLITZ AIM HINT (Disappears after first shot; zero blocking box!) -->
+      <div id="cannon-hint-pill" class="cannon-hint-pill" hidden>🎯 Point &amp; Click / Tap Anywhere on the Ocean to Blast!</div>
+
+      <!-- MOBILE TOUCH CONTROLS (Splat Plaza, Crumble Cove, Crown Chaos; auto-hidden on pure desktop & Cannon Blitz!) -->
       <div id="touch-controls" data-visible="0">
         <div id="stick-zone" class="stick-zone" aria-label="Floating movement thumbstick">
           <div id="touch-stick">
