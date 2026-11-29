@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#28A6B6" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23E84A36' stroke='%23212738' stroke-width='4'/%3E%3Ccircle cx='32' cy='28' r='16' fill='%23FAF4E6'/%3E%3Ccircle cx='26' cy='27' r='3.5' fill='%23212738'/%3E%3Ccircle cx='38' cy='27' r='3.5' fill='%23212738'/%3E%3C/svg%3E" />
+    <title>WIND-UP CREW — Splat Plaza</title>
+    <script type="module" crossorigin src="./assets/index-DZA1TjfT.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BNrCeIBm.css">
+  </head>
+  <body>
+    <main id="app">
+      <canvas id="game-canvas" aria-label="Wind-Up Crew Splat Plaza 3D game canvas"></canvas>
+      <div id="impact-flash" aria-hidden="true"></div>
+
+      <!-- LOADING SCREEN -->
+      <div id="loading-overlay" role="status" aria-live="polite">
+        <div class="load-card">
+          <div class="brand-badge">INTENSITY STUDIOS</div>
+          <h1>WIND-UP CREW</h1>
+          <p class="load-sub">Winding up Splat Plaza...</p>
+          <div class="load-spinner"></div>
+        </div>
+      </div>
+
+      <!-- TOP CONSOLE HUD (Timer + Live 4-Color Proportional Turf Bar + Audio/Settings) -->
+      <header id="top-hud" data-phase="LOBBY" aria-live="polite">
+        <div class="hud-left">
+          <div id="timer-pill" class="console-pill timer-pill">
+            <strong id="timer-value">0:40</strong>
+          </div>
+        </div>
+
+        <div id="turf-bar" class="turf-bar" aria-label="Live territory scoreboard"></div>
+
+        <div class="hud-right">
+          <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute audio">🔊</button>
+          <button id="settings-btn" class="icon-btn" type="button" aria-label="Settings">⚙️</button>
+        </div>
+      </header>
+
+      <!-- SUBTLE CONNECTION STATUS PILL (Lobby / Settings detail) -->
+      <div class="net-chip" aria-hidden="true">
+        <span id="net-dot" data-ok="0"></span>
+        <span id="net-summary">Connecting...</span>
+      </div>
+
+      <!-- BRIEF FLOATING GAMEPLAY EVENT TOAST -->
+      <div id="combo-toast" class="combo-toast" hidden>GO!</div>
+
+      <!-- 2-SECOND VISUAL RULE INTRO OVERLAY -->
+      <section id="intro-overlay" class="center-overlay" hidden>
+        <div class="intro-card">
+          <span class="intro-kicker">SPLAT PLAZA · 40 SECONDS</span>
+          <h2>PAINT THE MOST TILES!</h2>
+          <div class="intro-cues">
+            <span>🕹️ Run to Paint</span>
+            <span>⚡ Spin-Dash to Bonk</span>
+            <span>💣 Final 10s Gold Bomb!</span>
+          </div>
+          <div id="intro-count" class="intro-count">3</div>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE 3D LOBBY BOTTOM DRAWER (Leaves 65% of sunlit 3D diorama visible!) -->
+      <section id="lobby-drawer" class="lobby-drawer" aria-label="Crew Lobby">
+        <div class="lobby-header">
+          <div class="title-lockup">
+            <span class="studio-tag">INTENSITY STUDIOS</span>
+            <h1 class="game-title">WIND-UP CREW</h1>
+          </div>
+          <button id="copy-invite-btn" class="toy-btn teal-btn" type="button">Copy Invite Link</button>
+        </div>
+
+        <div id="crew-chips" class="crew-chips"></div>
+
+        <div class="custom-grid">
+          <label class="name-box">
+            <span class="mini-lbl">NAME</span>
+            <input id="name-input" type="text" maxlength="14" autocomplete="off" spellcheck="false" aria-label="Your nickname" />
+          </label>
+          <div class="picker-wrap">
+            <span class="mini-lbl">VINYL</span>
+            <div id="color-picker" class="swatch-row"></div>
+          </div>
+          <div class="picker-wrap">
+            <span class="mini-lbl">HAT</span>
+            <div id="hat-picker" class="hat-row"></div>
+          </div>
+        </div>
+
+        <div class="lobby-footer">
+          <button id="bots-toggle" class="toy-btn cream-btn active" type="button">Bots: ON</button>
+          <button id="play-btn" class="toy-btn gold-btn play-cta" type="button">PLAY SPLAT PLAZA!</button>
+        </div>
+      </section>
+
+      <!-- CELEBRATORY RESULTS OVERLAY -->
+      <section id="results-overlay" class="center-overlay" hidden aria-label="Match Results">
+        <div class="results-card">
+          <span class="intro-kicker">TIME'S UP!</span>
+          <h2 id="results-winner">WINNER!</h2>
+          <div id="results-list" class="results-list"></div>
+          <div class="results-actions">
+            <button id="share-results-btn" class="toy-btn teal-btn" type="button">Copy Chat Scoreboard</button>
+            <button id="rematch-btn" class="toy-btn gold-btn" type="button">Play Again!</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS & AUDIO POPOVER -->
+      <section id="settings-modal" class="center-overlay modal-backdrop" hidden aria-label="Settings">
+        <div class="settings-card">
+          <div class="settings-head">
+            <h3>SETTINGS</h3>
+            <button id="close-settings-btn" class="icon-btn small" type="button" aria-label="Close settings">✕</button>
+          </div>
+          <label class="setting-row">
+            <span>Music Volume</span>
+            <input id="music-slider" type="range" min="0" max="100" value="42" />
+          </label>
+          <label class="setting-row">
+            <span>SFX Volume</span>
+            <input id="sfx-slider" type="range" min="0" max="100" value="78" />
+          </label>
+          <label class="setting-row check-row">
+            <span>Reduced Motion</span>
+            <input id="motion-toggle" type="checkbox" />
+          </label>
+          <label class="setting-row">
+            <span>Graphics Quality</span>
+            <select id="quality-select">
+              <option value="auto">Auto</option>
+              <option value="high">High (Bloom)</option>
+              <option value="medium">Medium</option>
+              <option value="low">Battery Saver</option>
+            </select>
+          </label>
+          <div id="relay-detail" class="relay-detail">Connecting...</div>
+          <p class="controls-hint">Desktop: WASD / Arrows to Run · Space / Shift to Spin-Dash</p>
+        </div>
+      </section>
+
+      <!-- DUPLICATE TAB BANNER -->
+      <div id="superseded-banner" class="center-overlay modal-backdrop" hidden>
+        <div class="settings-card">
+          <h3>OPEN IN ANOTHER TAB</h3>
+          <p class="controls-hint">Your Wind-Up Crew seat moved to a newer tab on this device.</p>
+          <button id="reclaim-btn" class="toy-btn gold-btn" type="button">Play In This Tab</button>
+        </div>
+      </div>
+
+      <!-- ONE-HANDED PORTRAIT MOBILE CONTROLS (Lower thumb zone, auto-hidden on pure desktop) -->
+      <div id="touch-controls" data-visible="0">
+        <div id="stick-zone" class="stick-zone" aria-label="Floating movement thumbstick">
+          <div id="touch-stick">
+            <div id="touch-knob"></div>
+          </div>
+        </div>
+        <button id="dash-button" class="dash-btn ready" type="button" aria-label="Spin Dash">
+          <svg class="dash-ring" viewBox="0 0 84 84" aria-hidden="true">
+            <circle cx="42" cy="42" r="36" class="dash-track" />
+            <circle id="dash-arc" cx="42" cy="42" r="36" class="dash-progress" stroke-dasharray="226.19" stroke-dashoffset="0" />
+          </svg>
+          <span class="dash-label">SPIN<br />DASH</span>
+        </button>
+      </div>
+    </main>
+  </body>
+</html>
